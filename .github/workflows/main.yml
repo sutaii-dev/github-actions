@@ -1,0 +1,39 @@
+name: Holiday Countdown
+
+# Läuft bei jedem Push
+on: push
+
+jobs:
+  countdown:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tage bis Weihnachten ausrechnen
+        env:
+          TZ: Europe/Berlin
+        run: |
+          # Wochentag: 1 = Montag, ..., 7 = Sonntag
+          WOCHENTAG=$(date +%u)
+
+          # Heute und Weihnachten (24. Dezember) als Sekunden
+          JAHR=$(date +%Y)
+          HEUTE=$(date -d "$(date +%F)" +%s)
+          WEIHNACHTEN=$(date -d "$JAHR-12-24" +%s)
+
+          # Wenn Weihnachten dieses Jahr schon vorbei ist, nimm das nächste Jahr
+          if [ $WEIHNACHTEN -lt $HEUTE ]; then
+            JAHR=$((JAHR + 1))
+            WEIHNACHTEN=$(date -d "$JAHR-12-24" +%s)
+          fi
+
+          # Sekunden in Tage umrechnen (ein Tag hat 86400 Sekunden)
+          X=$(( (WEIHNACHTEN - HEUTE) / 86400 ))
+
+          # Passende Nachricht je nach Wochentag
+          case $WOCHENTAG in
+            1) echo ":( Montag.... Aber nur noch $X Tage bis Weihnachten!" ;;
+            2) echo "Guten Morgen! Es sind noch $X Tage übrig bis Weihnachten!" ;;
+            3) echo "Halbzeit! Es sind noch $X Tage übrig bis Weihnachten!" ;;
+            4) echo "Die Woche ist nun fast geschafft! Und nur noch $X Tage bis Weihnachten!" ;;
+            5) echo "Deploy deine Arbeit und lass die CI/CD am Wochenende arbeiten! In nur $X Tagen ist Weihnachten! :)" ;;
+            *) echo "Genieß besser das Wochenende statt zu committen! Und bald die Ferien, in $X Tagen ist Weihnachten!" ;;
+          esac
